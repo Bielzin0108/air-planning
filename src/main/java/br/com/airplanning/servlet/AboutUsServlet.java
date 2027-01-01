@@ -11,6 +11,6 @@ import java.io.IOException;
 public class AboutUsServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.getRequestDispatcher("/about-us").forward(req, resp);
+        req.getRequestDispatcher("/about-us.jsp").forward(req, resp);
     }
 }

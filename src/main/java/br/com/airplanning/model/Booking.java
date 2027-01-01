@@ -27,6 +27,10 @@ public class Booking {
         this.id = id;
     }
 
+    public String getReservationDateFormatted() {
+        return reservationDate.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+    }
+
     public LocalDateTime getReservationDate() {
         return reservationDate;
     }

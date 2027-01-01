@@ -14,6 +14,8 @@ public class Flight {
     private UUID destinationId;
 
     private String imageUrl;
+    private String destinationCity;
+    private String destinationCountry;
 
     public Flight() {
     }
@@ -27,6 +29,27 @@ public class Flight {
         this.price = price;
         this.destinationId = destinationId;
         this.imageUrl = imageUrl;
+    }
+
+    public String getDestinationCity() {
+        return destinationCity;
+    }
+
+    public String getDestinationCountry() {
+        return destinationCountry;
+    }
+
+    public void setDestination(String city, String country) {
+        this.destinationCity = city;
+        this.destinationCountry = country;
+    }
+
+    public String getDepartureFormatted() {
+        return Datas.formatar(departureDateTime);
+    }
+
+    public String getArrivalFormatted() {
+        return Datas.formatar(arrivalDateTime);
     }
 
     public String getImageUrl() {

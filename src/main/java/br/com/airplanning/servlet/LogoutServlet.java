@@ -1,5 +1,7 @@
 package br.com.airplanning.servlet;
 
+import br.com.airplanning.security.AuthCookie;
+
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
@@ -13,6 +15,7 @@ public class LogoutServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         // Invalida a sessão do usuário
         req.getSession().invalidate();
+        AuthCookie.apagar(req, resp);
         // Redireciona para a página de login
         resp.sendRedirect("/login");
     }

@@ -1,4 +1,4 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -15,9 +15,9 @@
     </div>
     <div class="menu">
         <ul>
-            <li><a href="/home.jsp">Home</a></li>
-            <li><a href="/about-us.jsp">Sobre</a></li>
-            <li><a href="/contato.jsp">Contato</a></li>
+            <li><a href="/home">Home</a></li>
+            <li><a href="/sobre">Sobre</a></li>
+            <li><a href="/contact">Contato</a></li>
             <li><a href="/admin/dashboard">Dashboard</a></li>
         </ul>
     </div>
@@ -36,10 +36,12 @@
 
 <main>
     <h1>Cadastrar um voo</h1>
+    <c:if test="${not empty successMessage}"><p role="status" style="color:#1b7f3b;text-align:center;margin:0 0 16px"><c:out value="${successMessage}"/></p></c:if>
+    <c:if test="${not empty errorMessage}"><p role="alert" style="color:#c0262d;text-align:center;margin:0 0 16px"><c:out value="${errorMessage}"/></p></c:if>
     <form class="flight-form" action="/admin/cadastrar-voos" method="post">
         <div class="form-group">
             <label for="voo">Número do Voo</label>
-            <input name="flightNumber" id="voo" class="input-container" type="text" placeholder="Digite o número do voo" required />
+            <input name="flightNumber" id="voo" class="input-container" type="text" maxlength="7" placeholder="Digite o número do voo" required />
         </div>
         <div class="form-group">
             <label for="partida">Horário de Partida</label>
@@ -55,7 +57,7 @@
         </div>
         <div class="form-group">
             <label for="preco">Preço</label>
-            <input id="preco" name="price" class="input-container" type="number" placeholder="Digite o preço" required />
+            <input id="preco" name="price" class="input-container" type="number" min="1" step="0.01" placeholder="Digite o preço" required />
         </div>
         <div class="form-group">
             <label for="destinationSelect">Destino</label>
@@ -74,9 +76,8 @@
 <footer>
     <div class="footer-menu">
         <ul>
-            <li><a href="<%= request.getContextPath() %>/about-us.jsp">Quem somos</a></li>
-            <li><a href="#">Entrar</a></li>
-            <li><a href="<%= request.getContextPath() %>/home.jsp">Home</a></li>
+            <li><a href="<%= request.getContextPath() %>/sobre">Quem somos</a></li>
+            <li><a href="<%= request.getContextPath() %>/home">Home</a></li>
         </ul>
         <div class="footer-copyright">
             <p>Todos os direitos reservados. Este site ou qualquer parte dele não pode ser reproduzido ou usado de

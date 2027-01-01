@@ -17,8 +17,8 @@
         <div class="menu">
             <ul>
                 <li><a href="/home">Home</a></li>
-                <li><a href="/about-us.jsp">Sobre</a></li>
-                <li><a href="/contato.jsp">Contato</a></li>
+                <li><a href="/sobre">Sobre</a></li>
+                <li><a href="/contact">Contato</a></li>
             </ul>
         </div>
         <div class="user-menu">
@@ -229,9 +229,8 @@
         </div>
         <div class="footer-menu">
             <ul>
-                <li><a href="#">Quem somos</a></li>
-                <li><a href="#">Entrar</a></li>
-                <li><a href="/home.jsp">Home</a></li>
+                <li><a href="/sobre">Quem somos</a></li>
+                <li><a href="/home">Home</a></li>
             </ul>
             <div class="footer-copyright">
                 <p>Todos os direitos reservados. Este site ou qualquer parte dele não pode ser reproduzido ou usado de

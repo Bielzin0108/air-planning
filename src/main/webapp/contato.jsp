@@ -1,9 +1,10 @@
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <%@ page contentType="text/html; charset=UTF-8" %>
     <title>Entre em Contato</title>
     <link rel="stylesheet" href="css/contato.css">
 </head>
@@ -14,9 +15,9 @@
     </div>
     <div class="menu">
         <ul>
-            <li><a href="/home.jsp">Home</a></li>
-            <li><a href="/about-us.jsp">Sobre</a></li>
-            <li><a href="/contato.jsp">Contato</a></li>
+            <li><a href="/home">Home</a></li>
+            <li><a href="/sobre">Sobre</a></li>
+            <li><a href="/contact">Contato</a></li>
         </ul>
     </div>
     <div class="user-menu">
@@ -35,7 +36,9 @@
     <div class="container">
         <div class="form-box">
             <h1>Entre em Contato Conosco</h1>
-            <form action="processForm.jsp" method="post">
+            <c:if test="${not empty successMessage}"><p role="status" style="color:#1b7f3b;text-align:center;margin:0 0 16px"><c:out value="${successMessage}"/></p></c:if>
+            <c:if test="${not empty errorMessage}"><p role="alert" style="color:#c0262d;text-align:center;margin:0 0 16px"><c:out value="${errorMessage}"/></p></c:if>
+            <form action="/contact" method="post">
                 <input type="text" id="nome" name="nome" placeholder="Digite seu nome" required>
                 <input type="tel" id="telefone" name="telefone" placeholder="Digite seu telefone" required>
                 <textarea id="comentario" name="comentario" rows="5" placeholder="Escreva aqui..." required></textarea>
@@ -62,9 +65,8 @@
 <footer>
     <div class="footer-menu">
         <ul>
-            <li><a href="/about-us.jsp">Quem somos</a></li>
-            <li><a href="#">Entrar</a></li>
-            <li><a href="/home.jsp">Home</a></li>
+            <li><a href="/sobre">Quem somos</a></li>
+            <li><a href="/home">Home</a></li>
         </ul>
         <div class="footer-copyright">
             <p>Todos os direitos reservados. Este site ou qualquer parte dele não pode ser reproduzido ou usado de

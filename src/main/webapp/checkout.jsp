@@ -1,3 +1,7 @@
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<fmt:setLocale value="pt_BR"/>
 <%--
   Created by IntelliJ IDEA.
   User: pedro
@@ -5,8 +9,6 @@
   Time: 5:08 PM
   To change this template use File | Settings | File Templates.
 --%>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <html>
 <link rel="stylesheet" href="css/checkout.css">
 <head>
@@ -19,8 +21,8 @@
     <div class="menu">
         <ul>
             <li><a href="/home">Home</a></li>
-            <li><a href="/about-us.jsp">Sobre</a></li>
-            <li><a href="/contato.jsp">Contato</a></li>
+            <li><a href="/sobre">Sobre</a></li>
+            <li><a href="/contact">Contato</a></li>
         </ul>
     </div>
     <div class="user-menu">
@@ -37,43 +39,45 @@
 </header>
 <div class="checkout-container">
     <div class="checkout-header">
-        <a href="/home.jsp" class="back-button">← Voltar</a>
+        <a href="/home" class="back-button">← Voltar</a>
 
         <h1>Checkout</h1>
+        <c:if test="${not empty successMessage}"><p role="status" style="color:#1b7f3b;text-align:center;margin:0 0 16px"><c:out value="${successMessage}"/></p></c:if>
+        <c:if test="${not empty errorMessage}"><p role="alert" style="color:#c0262d;text-align:center;margin:0 0 16px"><c:out value="${errorMessage}"/></p></c:if>
     </div>
 
     <div class="checkout-content">
         <div class="flight-summary">
             <h2>Resumo do Voo</h2>
             <p><strong>Número do Voo:</strong> ${flight.flightNumber}</p>
-            <p><strong>Origem:</strong> ${flight.origin}</p>
-            <p><strong>Destino:</strong> ${destination}</p>
-            <p><strong>Partida:</strong> ${flight.departureDateTime}</p>
-            <p><strong>Chegada:</strong> ${flight.arrivalDateTime}</p>
-            <p><strong>Preço:</strong> R$ ${flight.price}</p>
+            <p><strong>Origem:</strong> <c:out value="${flight.origin}"/></p>
+            <p><strong>Destino:</strong> ${flight.destinationCity}, ${flight.destinationCountry}</p>
+            <p><strong>Partida:</strong> ${flight.departureFormatted}</p>
+            <p><strong>Chegada:</strong> ${flight.arrivalFormatted}</p>
+            <p><strong>Preço:</strong> R$ <fmt:formatNumber value="${flight.price}" minFractionDigits="2" maxFractionDigits="2"/></p>
         </div>
 
         <div class="passenger-form">
             <h2>Detalhes do Passageiro</h2>
             <form action="/checkout?flightId=${flight.id}" method="post">
                 <label>Nome Completo:</label>
-                <input type="text" value="${customer.name}" readonly>
+                <input type="text" value="<c:out value='${customer.name}'/>" readonly>
 
                 <label>Telefone:</label>
-                <input type="tel" value="${customer.phone}" readonly>
+                <input type="tel" value="<c:out value='${customer.phone}'/>" readonly>
 
                 <label>E-mail:</label>
-                <input type="email" value="${customer.email}" readonly>
+                <input type="email" value="<c:out value='${customer.email}'/>" readonly>
 
                 <label>CPF:</label>
-                <input type="email" value="${customer.document}" readonly>
+                <input type="text" value="<c:out value='${customer.document}'/>" readonly>
 
                 <div class="form-group">
                     <label for="seatSelected">Assento</label>
                     <select id="seatSelected" name="seatId" class="input-container" required>
                         <c:forEach var="seat" items="${seats}">
                             <option value="${seat.id}">
-                                    ${seat.seatNumber}, ${seat.available}
+                                    Assento ${seat.seatNumber}
                             </option>
                         </c:forEach>
                     </select>
@@ -82,9 +86,9 @@
 
                 <div class="payment-details">
                     <h2>Pagamento</h2>
-                    <p>Preço: R$ ${flight.price}</p>
+                    <p>Preço: R$ <fmt:formatNumber value="${flight.price}" minFractionDigits="2" maxFractionDigits="2"/></p>
                     <p>Taxas: R$ 20,00</p>
-                    <p><strong>Total:</strong> R$ ${flight.price + 20}</p>
+                    <p><strong>Total:</strong> R$ <fmt:formatNumber value="${flight.price + 20}" minFractionDigits="2" maxFractionDigits="2"/></p>
                     <button type="submit" class="confirm-button">Confirmar e Pagar</button>
                 </div>
             </form>
@@ -116,9 +120,8 @@
     </div>
     <div class="footer-menu">
         <ul>
-            <li><a href="/about-us.jsp">Quem somos</a></li>
-            <li><a href="#">Entrar</a></li>
-            <li><a href="/home.jsp">Home</a></li>
+            <li><a href="/sobre">Quem somos</a></li>
+            <li><a href="/home">Home</a></li>
         </ul>
         <div class="footer-copyright">
             <p>Todos os direitos reservados. Este site ou qualquer parte dele não pode ser reproduzido ou usado de

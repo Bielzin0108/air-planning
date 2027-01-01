@@ -1,5 +1,7 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<fmt:setLocale value="pt_BR"/>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -15,9 +17,9 @@
     </div>
     <div class="menu">
         <ul>
-            <li><a href="/home.jsp">Home</a></li>
-            <li><a href="/about-us.jsp">Sobre</a></li>
-            <li><a href="/contato.jsp">Contato</a></li>
+            <li><a href="/home">Home</a></li>
+            <li><a href="/sobre">Sobre</a></li>
+            <li><a href="/contact">Contato</a></li>
             <li><a href="/admin/dashboard">Dashboard</a></li>
         </ul>
     </div>
@@ -39,52 +41,45 @@
             <div class="detail-item">
                 <strong>Voo</strong>
                 <div class="detail-info">
-                    <span><%= request.getAttribute("flight") != null ? request.getAttribute("flight") : "VVI - GRU - Rio de Janeiro" %></span> <!-- Exibe dados dinâmicos -->
-                    <img src="https://img.icons8.com/material-outlined/24/000000/edit.png" alt="Editar" class="edit-icon">
+                    <span><c:out value="${flight.origin}"/> - ${flight.destinationCity}, ${flight.destinationCountry}</span>
                 </div>
             </div>
             <div class="detail-item">
                 <strong>Número do voo</strong>
                 <div class="detail-info">
-                    <span><%= request.getAttribute("flightNumber") != null ? request.getAttribute("flightNumber") : "007445" %></span> <!-- Exibe dados dinâmicos -->
-                    <img src="https://img.icons8.com/material-outlined/24/000000/edit.png" alt="Editar" class="edit-icon">
+                    <span><c:out value="${flight.flightNumber}"/></span>
                 </div>
             </div>
             <div class="detail-item">
                 <strong>Horário de partida</strong>
                 <div class="detail-info">
-                    <span><%= request.getAttribute("departureTime") != null ? request.getAttribute("departureTime") : "18h35" %></span> <!-- Exibe dados dinâmicos -->
-                    <img src="https://img.icons8.com/material-outlined/24/000000/edit.png" alt="Editar" class="edit-icon">
+                    <span>${flight.departureFormatted}</span>
                 </div>
             </div>
             <div class="detail-item">
                 <strong>Horário de chegada</strong>
                 <div class="detail-info">
-                    <span><%= request.getAttribute("arrivalTime") != null ? request.getAttribute("arrivalTime") : "22h35" %></span> <!-- Exibe dados dinâmicos -->
-                    <img src="https://img.icons8.com/material-outlined/24/000000/edit.png" alt="Editar" class="edit-icon">
+                    <span>${flight.arrivalFormatted}</span>
                 </div>
             </div>
             <div class="detail-item">
                 <strong>Preço</strong>
                 <div class="detail-info">
-                    <span><%= request.getAttribute("price") != null ? request.getAttribute("price") : "R$ 7.500" %></span> <!-- Exibe dados dinâmicos -->
-                    <img src="https://img.icons8.com/material-outlined/24/000000/edit.png" alt="Editar" class="edit-icon">
+                    <span>R$ <fmt:formatNumber value="${flight.price}" minFractionDigits="2" maxFractionDigits="2"/></span>
                 </div>
             </div>
             <div class="detail-item">
                 <strong>Assentos disponíveis</strong>
                 <div class="detail-info">
-                    <span><%= request.getAttribute("availableSeats") != null ? request.getAttribute("availableSeats") : "14" %></span> <!-- Exibe dados dinâmicos -->
-                    <img src="https://img.icons8.com/material-outlined/24/000000/edit.png" alt="Editar" class="edit-icon">
+                    <span>${availableSeats}</span>
                 </div>
             </div>
         </div>
     </main>
 <div class="footer-menu">
         <ul>
-            <li><a href="/about-us.jsp">Quem somos</a></li>
-            <li><a href="#">Entrar</a></li>
-            <li><a href="/home.jsp">Home</a></li>
+            <li><a href="/sobre">Quem somos</a></li>
+            <li><a href="/home">Home</a></li>
         </ul>
         <div class="footer-copyright">
             <p>Todos os direitos reservados. Este site ou qualquer parte dele não pode ser reproduzido ou usado de

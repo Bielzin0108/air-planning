@@ -1,6 +1,5 @@
 package br.com.airplanning.servlet;
 
-import br.com.airplanning.model.Customer;
 import br.com.airplanning.repository.booking.BookingRepository;
 import br.com.airplanning.repository.customer.CustomerRepository;
 import br.com.airplanning.repository.customer.dto.BookingDTO;
@@ -10,46 +9,27 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 import java.io.IOException;
-import java.sql.SQLException;
 import java.util.UUID;
 
 @WebServlet("/booking-details")
 public class BookingDetailsServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        UUID bookingId = UUID.fromString(req.getParameter("bookingId"));
-
-        HttpSession session = req.getSession();
-        UUID customerId = (UUID) session.getAttribute("customerId");
-
-        if (customerId == null) {
-            resp.sendRedirect("/login");
-            return;
-        }
-
-        CustomerRepository customerRepository = new CustomerRepository();
-        Customer customer = customerRepository.findCustomerById(customerId);
-
-        if (customer == null) {
-            resp.sendRedirect("/error.jsp");
-            return;
-        }
-
-        BookingDTO bgk = null;
-
+        UUID customerId = (UUID) req.getSession().getAttribute("customerId");
+        BookingDTO booking = null;
         try {
-
-            bgk = new BookingRepository().get(bookingId);
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+            booking = new BookingRepository().get(UUID.fromString(String.valueOf(req.getParameter("bookingId"))), customerId);
+        } catch (IllegalArgumentException e) {
+            // id inválido: cai no redirecionamento abaixo
+        }
+        if (booking == null) {
+            resp.sendRedirect("/booking");
+            return;
         }
 
-        req.setAttribute("customer", customer);
-        req.setAttribute("booking", bgk);
-        System.out.println(customer.getName());
-
+        req.setAttribute("customer", new CustomerRepository().findCustomerById(customerId));
+        req.setAttribute("booking", booking);
         req.getRequestDispatcher("/booking-details.jsp").forward(req, resp);
     }
 }

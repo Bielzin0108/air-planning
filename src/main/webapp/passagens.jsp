@@ -1,10 +1,13 @@
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<fmt:setLocale value="pt_BR"/>
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
-    <%@ page contentType="text/html; charset=UTF-8" %>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Air Planning</title>
+    <title>Passagens | Air Planning</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="css/passagens.css">
@@ -16,7 +19,7 @@
     <div class="search-bar">
         <div class="search-box">
             <i class="fas fa-search search-icon"></i>
-            <input type="text" value="Brasil - Estados Unidos • 18 de set. - 25 de set. • 1 Adulto" readonly>
+            <input type="text" readonly aria-label="Busca atual" value="<c:out value="${empty param.origem ? 'Qualquer origem' : param.origem} - ${empty param.destino ? 'Qualquer destino' : param.destino}"/>">
         </div>
     </div>
 
@@ -26,74 +29,27 @@
 
     <head>
         <div class="header-content">
-            <h1>Explore Estados Unidos de qua. 18 a qua. 25 setembro</h1>
-            <div class="buttons">
-                <button class="btn-esquerdo">Voos diretos</button>
-                <button class="btn-direito">Voos mais baratos</button>
-            </div>
+            <h1>Voos encontrados</h1>
+            <a href="/home">← Nova busca</a>
         </div>
     </head>
 
     <main class="card-container">
-        <div class="card">
-            <img src="img/miami.png" alt="Miami">
-            <div class="card-content">
-                <h2>Miami, FL</h2>
-                <p>Passagens Aéreas + 1 conexão ou mais</p>
-                <p>Hotéis ● 4 estrelas</p>
-                <span class="price">R$ 2.525</span>
+        <c:forEach var="flight" items="${flights}">
+            <div class="card">
+                <img src="${flight.imageUrl}" alt="">
+                <div class="card-content">
+                    <h2>${flight.destinationCity}, ${flight.destinationCountry}</h2>
+                    <p>Saindo de <c:out value="${flight.origin}"/> • Voo <c:out value="${flight.flightNumber}"/></p>
+                    <p>${flight.departureFormatted}</p>
+                    <span class="price">R$ <fmt:formatNumber value="${flight.price}" minFractionDigits="2" maxFractionDigits="2"/></span>
+                    <p><a href="/checkout?flightId=${flight.id}">Reserve já</a></p>
+                </div>
             </div>
-        </div>
-
-        <div class="card">
-            <img src="img/boston.png" alt="Boston">
-            <div class="card-content">
-                <h2>Boston, MA</h2>
-                <p>Passagens Aéreas + 1 conexão ou mais</p>
-                <p>Hotéis ● 4 estrelas</p>
-                <span class="price">R$ 2.525</span>
-            </div>
-        </div>
-
-        <div class="card">
-            <img src="img/durham.png" alt="Durham">
-            <div class="card-content">
-                <h2>Durham, NC</h2>
-                <p>Passagens Aéreas + 1 conexão ou mais</p>
-                <p>Hotéis ● 4 estrelas</p>
-                <span class="price">R$ 2.525</span>
-            </div>
-        </div>
-
-        <div class="card">
-            <img src="img/la.png" alt="Los Angeles">
-            <div class="card-content">
-                <h2>Los Angeles, LA</h2>
-                <p>Passagens Aéreas + 1 conexão ou mais</p>
-                <p>Hotéis ● 4 estrelas</p>
-                <span class="price">R$ 2.525</span>
-            </div>
-        </div>
-
-        <div class="card">
-            <img src="img/miami2.png" alt="Miami">
-            <div class="card-content">
-                <h2>Miami, FL</h2>
-                <p>Passagens Aéreas + 1 conexão ou mais</p>
-                <p>Hotéis ● 4 estrelas</p>
-                <span class="price">R$ 2.525</span>
-            </div>
-        </div>
-
-        <div class="card">
-            <img src="img/miami3.png" alt="Miami">
-            <div class="card-content">
-                <h2>Miami, FL</h2>
-                <p>Passagens Aéreas + 1 conexão ou mais</p>
-                <p>Hotéis ● 4 estrelas</p>
-                <span class="price">R$ 2.525</span>
-            </div>
-        </div>
+        </c:forEach>
+        <c:if test="${empty flights}">
+            <p>Nenhum voo encontrado para essa busca. <a href="/home">Tentar outra busca</a></p>
+        </c:if>
     </main>
 
 
@@ -117,9 +73,8 @@
 </div>
 <div class="footer-menu">
     <ul>
-        <li><a href="#">Quem somos</a></li>
-        <li><a href="#">Entrar</a></li>
-        <li><a href="/home.jsp">Home</a></li>
+        <li><a href="/sobre">Quem somos</a></li>
+        <li><a href="/home">Home</a></li>
     </ul>
     <div class="footer-copyright">
         <p>Todos os direitos reservados. Este site ou qualquer parte dele não pode ser reproduzido ou usado de forma
