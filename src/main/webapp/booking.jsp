@@ -1,10 +1,10 @@
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <!DOCTYPE html>
 <html lang="pt-br">
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <%@ page contentType="text/html; charset=UTF-8" %>
     <title>Minhas Reservas</title>
     <link rel="stylesheet" href="css/booking.css">
 </head>
@@ -16,8 +16,8 @@
     <div class="menu">
         <ul>
             <li><a href="/home">Home</a></li>
-            <li><a href="/about-us.jsp">Sobre</a></li>
-            <li><a href="/contato.jsp">Contato</a></li>
+            <li><a href="/sobre">Sobre</a></li>
+            <li><a href="/contact">Contato</a></li>
         </ul>
     </div>
     <div class="user-menu">
@@ -37,10 +37,11 @@
     <section class="bookings-container">
         <h1>Minhas Reservas</h1>
         <div class="bookings-list">
+            <c:if test="${empty bookings}"><p>Você ainda não tem reservas.</p></c:if>
             <c:forEach var="booking" items="${bookings}">
                 <div class="booking-card">
                     <div class="booking-info">
-                        <h2>Data Reserva: ${booking.reservationDate}</h2>
+                        <h2>Data Reserva: ${booking.reservationDateFormatted}</h2>
 
                     </div>
                     <div class="actions">
@@ -55,9 +56,8 @@
 <footer>
     <div class="footer-menu">
         <ul>
-            <li><a href="/about-us.jsp">Quem somos</a></li>
-            <li><a href="#">Entrar</a></li>
-            <li><a href="/home.jsp">Home</a></li>
+            <li><a href="/sobre">Quem somos</a></li>
+            <li><a href="/home">Home</a></li>
         </ul>
         <div class="footer-copyright">
             <p>Todos os direitos reservados. Este site ou qualquer parte dele não pode ser reproduzido ou usado de

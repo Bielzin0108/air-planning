@@ -7,28 +7,27 @@ import br.com.airplanning.model.Customer;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.UUID;
 
 public class CustomerRepository {
 
-    public void createCustomer(Customer customer) {
-        String SQL = "INSERT INTO CUSTOMER (NAME, PHONE, EMAIL, PASSWORD, DOCUMENT, TYPE) VALUES (?, ?, ?, ?, ?, ?)";
+    // Retorna false quando já existe um cliente com o mesmo e-mail
+    public boolean createCustomer(Customer customer) {
+        String SQL = "INSERT INTO CUSTOMER (NAME, PHONE, EMAIL, PASSWORD, DOCUMENT, TYPE) VALUES (?, ?, ?, ?, ?, ?) "
+                + "ON CONFLICT DO NOTHING";
 
-        try {
-            Connection con = ConnectionPoolConfig.getConnection();
-            PreparedStatement preparedStatement = con.prepareStatement(SQL);
+        try (Connection con = ConnectionPoolConfig.getConnection();
+             PreparedStatement preparedStatement = con.prepareStatement(SQL)) {
             preparedStatement.setString(1, customer.getName());
             preparedStatement.setString(2, customer.getPhone());
             preparedStatement.setString(3, customer.getEmail());
             preparedStatement.setString(4, customer.getPassword());
             preparedStatement.setString(5, customer.getDocument());
             preparedStatement.setString(6, customer.getType().toString());
-            preparedStatement.execute();
-
-            con.close();
-
-        }catch (Exception e) {
-            System.out.println("A criação do customer não deu certo!");
+            return preparedStatement.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException("Não foi possível criar o cliente", e);
         }
     }
 

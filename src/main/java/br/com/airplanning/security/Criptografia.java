@@ -1,33 +1,49 @@
 package br.com.airplanning.security;
 
-import org.apache.commons.codec.binary.Hex;
-
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.Base64;
 
 public class Criptografia {
 
-    // Método para converter uma senha em um Hash MD5
-    public static String converterParaMD5(String senha) throws NoSuchAlgorithmException {
-        MessageDigest md = MessageDigest.getInstance("MD5");
-        md.update(senha.getBytes());
-        byte[] digest = md.digest();
-        return new String(Hex.encodeHex(digest));
+    private static final int ITERACOES = 210_000;
+    private static final int TAMANHO_BITS = 256;
+
+    private Criptografia() {
     }
 
-    // Método utilitário para gerar e exibir a senha criptografada (para uso administrativo)
-    public static void gerarSenhaCriptografadaAdmin(String senha) {
-        try {
-            String senhaCriptografada = converterParaMD5(senha);
-            System.out.println("Senha Criptografada para o Admin: " + senhaCriptografada);
-        } catch (NoSuchAlgorithmException e) {
-            System.err.println("Erro ao criptografar a senha: " + e.getMessage());
+    // Gera um hash PBKDF2 com salt aleatório, no formato "iteracoes:salt:hash"
+    public static String gerarHash(String senha) {
+        byte[] salt = new byte[16];
+        new SecureRandom().nextBytes(salt);
+        Base64.Encoder base64 = Base64.getEncoder();
+        return ITERACOES + ":" + base64.encodeToString(salt) + ":"
+                + base64.encodeToString(pbkdf2(senha, salt, ITERACOES));
+    }
+
+    // Compara a senha informada com o hash salvo no banco
+    public static boolean conferir(String senha, String hashSalvo) {
+        if (senha == null || hashSalvo == null) {
+            return false;
         }
+        String[] partes = hashSalvo.split(":");
+        if (partes.length != 3) {
+            return false;
+        }
+        byte[] salt = Base64.getDecoder().decode(partes[1]);
+        byte[] esperado = Base64.getDecoder().decode(partes[2]);
+        return MessageDigest.isEqual(esperado, pbkdf2(senha, salt, Integer.parseInt(partes[0])));
     }
 
-    // Teste direto (main) para gerar a senha criptografada do admin
-    public static void main(String[] args) {
-        String senhaAdmin = "admin"; // Alterar aqui caso precise de outra senha
-        gerarSenhaCriptografadaAdmin(senhaAdmin);
+    private static byte[] pbkdf2(String senha, byte[] salt, int iteracoes) {
+        try {
+            PBEKeySpec spec = new PBEKeySpec(senha.toCharArray(), salt, iteracoes, TAMANHO_BITS);
+            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+        } catch (GeneralSecurityException e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

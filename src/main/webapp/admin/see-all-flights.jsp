@@ -1,3 +1,5 @@
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%--
   Created by IntelliJ IDEA.
   User: pedro
@@ -5,11 +7,9 @@
   Time: 11:55 PM
   To change this template use File | Settings | File Templates.
 --%>
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <html>
 <head>
-    <title>Title</title>
+    <title>Voos cadastrados</title>
     <link rel="stylesheet" href="/admin/css/see-all-flights.css">
 </head>
 <body>
@@ -20,9 +20,9 @@
     </div>
     <div class="menu">
         <ul>
-            <li><a href="/home.jsp">Home</a></li>
-            <li><a href="/about-us.jsp">Sobre</a></li>
-            <li><a href="/contato.jsp">Contato</a></li>
+            <li><a href="/home">Home</a></li>
+            <li><a href="/sobre">Sobre</a></li>
+            <li><a href="/contact">Contato</a></li>
             <li><a href="/admin/dashboard">Dashboard</a></li>
         </ul>
     </div>
@@ -40,6 +40,8 @@
 </header>
 <div class="flights-container">
     <h1>Visualizar todos os voos</h1>
+    <c:if test="${param.excluido == 'sim'}"><p role="status">Voo excluído.</p></c:if>
+    <c:if test="${param.excluido == 'nao'}"><p role="alert">Voo com reservas não pode ser excluído.</p></c:if>
     <div class="tabs">
         <button class="active-tab">Todos</button>
     </div>
@@ -54,15 +56,18 @@
         <tbody>
         <c:forEach var="flight" items="${flights}">
             <tr>
-                <td>${flight.origin}</td>
+                <td><c:out value="${flight.flightNumber}"/> — <c:out value="${flight.origin}"/> → ${flight.destinationCity} (${flight.departureFormatted})</td>
                 <td>
                     <button class="details-button"><a href="/admin/detalhes-voos?flightId=${flight.id}">Ver mais
                         detalhes</a></button>
                 </td>
                 <td>
-                    <button class="delete-button">
-                        <img src="/img/recycle-bin.png" alt="Recycle bin">
-                    </button>
+                    <form action="/admin/excluir-voo" method="post" onsubmit="return confirm('Excluir este voo?')">
+                        <input type="hidden" name="flightId" value="${flight.id}">
+                        <button class="delete-button" type="submit">
+                            <img src="/img/recycle-bin.png" alt="Excluir voo">
+                        </button>
+                    </form>
                 </td>
             </tr>
         </c:forEach>
@@ -73,9 +78,8 @@
 <footer>
     <div class="footer-menu">
         <ul>
-            <li><a href="#">Quem somos</a></li>
-            <li><a href="#">Entrar</a></li>
-            <li><a href="/home.jsp">Home</a></li>
+            <li><a href="/sobre">Quem somos</a></li>
+            <li><a href="/home">Home</a></li>
         </ul>
         <div class="footer-copyright">
             <p>Todos os direitos reservados. Este site ou qualquer parte dele não pode ser reproduzido ou usado de

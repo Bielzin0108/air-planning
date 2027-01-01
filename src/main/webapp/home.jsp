@@ -1,8 +1,10 @@
-<!DOCTYPE html>
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<fmt:setLocale value="pt_BR"/>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <%@ page contentType="text/html; charset=UTF-8" %>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reserva de Voo</title>
     <link rel="stylesheet" href="css/home.css">
@@ -14,9 +16,9 @@
     </div>
     <div class="menu">
         <ul>
-            <li><a href="/home.jsp">Home</a></li>
-            <li><a href="/about-us.jsp">Sobre</a></li>
-            <li><a href="/contato.jsp">Contato</a></li>
+            <li><a href="/home">Home</a></li>
+            <li><a href="/sobre">Sobre</a></li>
+            <li><a href="/contact">Contato</a></li>
         </ul>
     </div>
     <div class="user-menu">
@@ -43,24 +45,28 @@
             <button class="active" id="ida-volta-btn">Ida e volta</button>
             <button id="mao-unica-btn">Mão Única</button>
         </div>
-        <form>
+        <form action="/passagens" method="get">
             <div class="input-group">
                 <div class="icon-container">
                     <img class="icon" src="img/location.png" alt="Location Icon">
                 </div>
-                <input type="text" placeholder="De">
+                <input type="text" name="origem" placeholder="De" aria-label="Origem">
             </div>
 
             <div class="input-group">
                 <div class="icon-container">
                     <img class="icon" src="img/location.png" alt="Location Icon">
                 </div>
-                <input type="text" placeholder="Para">
+                <input type="text" name="destino" placeholder="Para" aria-label="Destino" list="destinos">
+                <datalist id="destinos">
+                    <c:forEach var="d" items="${destinations}"><option value="${d.city}">${d.country}</option></c:forEach>
+                </datalist>
             </div>
 
             <div class="input-dates">
                 <input
                         type="text"
+                        name="partida"
                         placeholder="Partida"
                         onfocus="(this.type='date')"
                         onblur="if(this.value===''){this.type='text'}"
@@ -68,6 +74,7 @@
 
                 <input
                         type="text"
+                        name="retorno"
                         placeholder="Retorno"
                         id="retorno-field"
                         onfocus="(this.type='date')"
@@ -128,29 +135,29 @@
                 <div class="card">
                     <img src="${flight.imageUrl}" alt="">
                     <div class="card-content">
-                        <h2>${flight.origin}</h2>
-                        <p>Rio de Janeiro</p>
+                        <h2><c:out value="${flight.origin}"/></h2>
+                        <p>para ${flight.destinationCity}, ${flight.destinationCountry}</p>
                         <div class="flight-info">
                             <div class="flight-details">
                                 <img src="img/map-icon.png" alt="Icon">
                                 <div>
-                                    <p class="flight-date">${flight.departureDateTime}</p>
-                                    <p>FLN - MVD com Azul</p>
+                                    <p class="flight-date">${flight.departureFormatted}</p>
+                                    <p>Voo ${flight.flightNumber}</p>
                                 </div>
                             </div>
-                            <p class="flight-type">Direto</p>
+                            <p class="flight-type">Partida</p>
                         </div>
                         <div class="flight-info">
                             <div class="flight-details">
                                 <img src="img/map-icon.png" alt="Icon">
                                 <div>
-                                    <p class="flight-date">${flight.arrivalDateTime}</p>
-                                    <p>FLN - MVD com Azul</p>
+                                    <p class="flight-date">${flight.arrivalFormatted}</p>
+                                    <p>Voo ${flight.flightNumber}</p>
                                 </div>
                             </div>
-                            <p class="flight-type">Direto</p>
+                            <p class="flight-type">Chegada</p>
                         </div>
-                        <span class="price">de R$ ${flight.price}
+                        <span class="price">de R$ <fmt:formatNumber value="${flight.price}" minFractionDigits="2" maxFractionDigits="2"/>
                     <img src="img/right-arrow.png" alt="Right Arrow">
                 </span>
                         <a href="/checkout?flightId=${flight.id}">Reserve já</a>
@@ -198,7 +205,7 @@
                 </div>
 
                 <div class="card-tips">
-                    <img src="img/cards.svg" Ícone de preços">
+                    <img src="img/cards.svg" alt="Ícone de preços">
                     <h3>Pague menos e vá mais longe com preços transparentes</h3>
                     <p>
                         As ofertas mais baratas de passagens aéreas. Sem taxas ocultas. Sem brincadeiras. Conosco, o
@@ -355,9 +362,8 @@
     </div>
     <div class="footer-menu">
         <ul>
-            <li><a href="/about-us.jsp">Quem somos</a></li>
-            <li><a href="#">Entrar</a></li>
-            <li><a href="/home.jsp">Home</a></li>
+            <li><a href="/sobre">Quem somos</a></li>
+            <li><a href="/home">Home</a></li>
         </ul>
         <div class="footer-copyright">
             <p>Todos os direitos reservados. Este site ou qualquer parte dele não pode ser reproduzido ou usado de
@@ -378,12 +384,14 @@
 
         idaVoltaBtn.addEventListener('click', () => {
             retornoField.style.display = 'block';
+            retornoField.disabled = false;
             idaVoltaBtn.classList.add('active');
             maoUnicaBtn.classList.remove('active');
         });
 
         maoUnicaBtn.addEventListener('click', () => {
             retornoField.style.display = 'none';
+            retornoField.disabled = true;
             maoUnicaBtn.classList.add('active');
             idaVoltaBtn.classList.remove('active');
         });

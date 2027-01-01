@@ -1,6 +1,8 @@
 package br.com.airplanning.repository.customer.dto;
 
 import java.time.LocalDate;
+import br.com.airplanning.model.Datas;
+
 import java.time.LocalDateTime;
 
 public class BookingDTO {
@@ -33,6 +35,14 @@ public class BookingDTO {
         this.available = available;
     }
 
+
+    public String getDepartureFormatted() {
+        return Datas.formatar(departureDateTime);
+    }
+
+    public String getArrivalFormatted() {
+        return Datas.formatar(arrivalDateTime);
+    }
 
     public LocalDateTime getReservationDate() {
         return reservationDate;

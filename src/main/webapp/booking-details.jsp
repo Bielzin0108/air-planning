@@ -1,9 +1,11 @@
+<%@ page contentType="text/html; charset=UTF-8" language="java" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<fmt:setLocale value="pt_BR"/>
 <!DOCTYPE html>
 <html lang="pt-br">
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <head>
 
-    <%@ page contentType="text/html; charset=UTF-8" %>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalhes da Reserva</title>
@@ -16,9 +18,9 @@
     </div>
     <div class="menu">
         <ul>
-            <li><a href="/home.jsp">Home</a></li>
-            <li><a href="/about-us.jsp">Sobre</a></li>
-            <li><a href="/contato.jsp">Contato</a></li>
+            <li><a href="/home">Home</a></li>
+            <li><a href="/sobre">Sobre</a></li>
+            <li><a href="/contact">Contato</a></li>
         </ul>
     </div>
     <div class="user-menu">
@@ -43,26 +45,27 @@
             <p><span>Número do Voo:</span> ${booking.flightNumber}</p>
             <p><span>Origem:</span> ${booking.origin}</p>
             <p><span>Destino:</span> ${booking.city}, ${booking.country}</p>
-            <p><span>Data de Partida:</span> ${booking.departureDateTime}</p>
-            <p><span>Data de Chegada:</span> ${booking.arrivalDateTime}</p>
-            <p><span>Preço:</span> R$ ${booking.price}</p>
+            <p><span>Data de Partida:</span> ${booking.departureFormatted}</p>
+            <p><span>Assento:</span> ${booking.seatNumber}</p>
+            <p><span>Data de Chegada:</span> ${booking.arrivalFormatted}</p>
+            <p><span>Preço:</span> R$ <fmt:formatNumber value="${booking.price}" minFractionDigits="2" maxFractionDigits="2"/></p>
         </div>
 
         <div class="summary-box">
             <h2>Informações do Passageiro</h2>
-            <p><span>Nome:</span> ${customer.name}</p>
-            <p><span>Telefone:</span> ${customer.phone}</p>
-            <p><span>Email:</span> ${customer.email}</p>
-            <p><span>CPF:</span> ${customer.document}</p>
+            <p><span>Nome:</span> <c:out value="${customer.name}"/></p>
+            <p><span>Telefone:</span> <c:out value="${customer.phone}"/></p>
+            <p><span>Email:</span> <c:out value="${customer.email}"/></p>
+            <p><span>CPF:</span> <c:out value="${customer.document}"/></p>
         </div>
     </section>
 
     <section class="payment-section">
         <div class="payment-box">
             <h2>Pagamento</h2>
-            <p><span>Preço do Voo:</span> R$ ${booking.price}</p>
+            <p><span>Preço do Voo:</span> R$ <fmt:formatNumber value="${booking.price}" minFractionDigits="2" maxFractionDigits="2"/></p>
             <p><span>Taxas:</span> R$ 20,00</p>
-            <p><strong>Total:</strong> R$ ${booking.price + 20}</p>
+            <p><strong>Total:</strong> R$ <fmt:formatNumber value="${booking.price + 20}" minFractionDigits="2" maxFractionDigits="2"/></p>
         </div>
     </section>
 
@@ -74,9 +77,8 @@
 <footer>
     <div class="footer-menu">
         <ul>
-            <li><a href="/about-us.jsp">Quem somos</a></li>
-            <li><a href="#">Entrar</a></li>
-            <li><a href="/home.jsp">Home</a></li>
+            <li><a href="/sobre">Quem somos</a></li>
+            <li><a href="/home">Home</a></li>
         </ul>
         <div class="footer-copyright">
             <p>Todos os direitos reservados. Este site ou qualquer parte dele não pode ser reproduzido ou usado de

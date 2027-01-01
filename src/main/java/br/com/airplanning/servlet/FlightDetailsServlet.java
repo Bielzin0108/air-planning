@@ -1,8 +1,6 @@
 package br.com.airplanning.servlet;
 
-import br.com.airplanning.model.Destination;
 import br.com.airplanning.model.Flight;
-import br.com.airplanning.repository.destination.DestinationRepository;
 import br.com.airplanning.repository.flight.FlightRepository;
 
 import javax.servlet.ServletException;
@@ -18,27 +16,20 @@ public class FlightDetailsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        UUID flightId = UUID.fromString(req.getParameter("flightId"));
-
         FlightRepository flightRepository = new FlightRepository();
-
-        DestinationRepository destinationRepository = new DestinationRepository();
-
-        Flight flight = flightRepository.getFlightById(flightId);
-
-        Destination destination = destinationRepository.getAllDestinations().stream()
-                .filter(d -> d.getId().equals(flight.getDestinationId()))
-                .findFirst()
-                .orElse(null);
-
-        Integer countSeatsAvailable = flightRepository.countSeatsAvailableByFlightId(flightId);
+        Flight flight;
+        try {
+            flight = flightRepository.getFlightById(UUID.fromString(String.valueOf(req.getParameter("flightId"))));
+        } catch (IllegalArgumentException e) {
+            flight = null;
+        }
+        if (flight == null) {
+            resp.sendRedirect("/admin/visualizar-voos");
+            return;
+        }
 
         req.setAttribute("flight", flight);
-
-        req.setAttribute("countSeats", countSeatsAvailable);
-
-        req.setAttribute("destination", destination.getCountry());
-
+        req.setAttribute("availableSeats", flightRepository.getAvailableSeats(flight.getId()).size());
         req.getRequestDispatcher("/admin/detalhes-voos.jsp").forward(req, resp);
     }
 }

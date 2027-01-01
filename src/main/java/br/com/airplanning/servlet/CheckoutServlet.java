@@ -1,9 +1,7 @@
 package br.com.airplanning.servlet;
 
 import br.com.airplanning.model.Booking;
-import br.com.airplanning.model.Customer;
 import br.com.airplanning.model.Flight;
-import br.com.airplanning.model.Seats;
 import br.com.airplanning.repository.booking.BookingRepository;
 import br.com.airplanning.repository.customer.CustomerRepository;
 import br.com.airplanning.repository.flight.FlightRepository;
@@ -16,7 +14,6 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 @WebServlet("/checkout")
@@ -34,44 +31,53 @@ public class CheckoutServlet extends HttpServlet {
         }
 
 
-        String flightIdParam = req.getParameter("flightId");
-        if (flightIdParam == null || flightIdParam.isEmpty()) {
-            req.setAttribute("errorMessage", "Nenhum voo foi selecionado.");
-            req.getRequestDispatcher("/error.jsp").forward(req, resp);
+        Flight flight = findFlight(req.getParameter("flightId"));
+        if (flight == null) {
+            resp.sendRedirect("/home");
             return;
         }
-
-        CustomerRepository customerRepository = new CustomerRepository();
-        Customer customer = customerRepository.findCustomerById(customerId);
-
-        req.setAttribute("customer", customer);
-
-        FlightRepository flightRepository = new FlightRepository();
-        Flight flight = flightRepository.getFlightById(UUID.fromString(flightIdParam));
-        req.setAttribute("flight", flight);
-        List<Seats> seats = flightRepository.getSeats(UUID.fromString(flightIdParam));
-        System.out.println(seats);
-        req.setAttribute("seats", seats);
-
-
-        req.getRequestDispatcher("/checkout.jsp").forward(req, resp);
+        showCheckout(req, resp, customerId, flight);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String flightIdParam = req.getParameter("flightId");
         HttpSession session = req.getSession();
         UUID customerId = (UUID) session.getAttribute("customerId");
-        UUID seatId = UUID.fromString(req.getParameter("seatId"));
-
-        Booking booking = new Booking(UUID.randomUUID(), LocalDateTime.now(), customerId, UUID.fromString(flightIdParam), seatId);
-        BookingRepository bookingRepository = new BookingRepository();
-        boolean save = bookingRepository.save(booking);
-        if (save) {
-            resp.sendRedirect("/booking");
+        Flight flight = findFlight(req.getParameter("flightId"));
+        UUID seatId = parseId(req.getParameter("seatId"));
+        if (flight == null || seatId == null) {
+            resp.sendRedirect("/home");
+            return;
         }
 
+        Booking booking = new Booking(UUID.randomUUID(), LocalDateTime.now(), customerId, flight.getId(), seatId);
+        if (new BookingRepository().save(booking)) {
+            resp.sendRedirect("/booking");
+            return;
+        }
+        req.setAttribute("errorMessage", "Esse assento acabou de ser reservado. Escolha outro.");
+        showCheckout(req, resp, customerId, flight);
+    }
 
+    private void showCheckout(HttpServletRequest req, HttpServletResponse resp, UUID customerId, Flight flight)
+            throws ServletException, IOException {
+        req.setAttribute("customer", new CustomerRepository().findCustomerById(customerId));
+        req.setAttribute("flight", flight);
+        req.setAttribute("seats", new FlightRepository().getAvailableSeats(flight.getId()));
+        req.getRequestDispatcher("/checkout.jsp").forward(req, resp);
+    }
+
+    private Flight findFlight(String idParam) {
+        UUID id = parseId(idParam);
+        return id == null ? null : new FlightRepository().getFlightById(id);
+    }
+
+    private UUID parseId(String value) {
+        try {
+            return value == null ? null : UUID.fromString(value);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 }
 

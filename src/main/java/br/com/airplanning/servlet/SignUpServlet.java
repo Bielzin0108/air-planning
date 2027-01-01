@@ -11,55 +11,46 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.security.NoSuchAlgorithmException;
 
-@WebServlet("/admin/signup")
+@WebServlet({"/signup", "/cadastro"})
 public class SignUpServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        req.getRequestDispatcher("signup.jsp").forward(req, resp);
+        req.getRequestDispatcher("/signup.jsp").forward(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 
-        String nome = req.getParameter("nome");
-
-        String numero = req.getParameter("numero");
-
-        String email = req.getParameter("email");
-
+        String nome = trim(req.getParameter("nome"));
+        String numero = trim(req.getParameter("numero"));
+        String email = trim(req.getParameter("email"));
         String senha = req.getParameter("senha");
+        String cpf = trim(req.getParameter("cpf"));
 
-        String cpf = req.getParameter("cpf");
-
-        if (senha == null) {
-            System.out.println("Senha não foi enviada no formulário.");
-        } else {
-            System.out.println("Senha enviada: " + senha);
-        }
-
-
-        String senhaCriptografada = null;
-        try {
-            senhaCriptografada = Criptografia.converterParaMD5(senha);
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException(e);
-        }
-
-        try {
-            Customer customer = new Customer(nome, numero, email, senhaCriptografada, cpf, TypeCustomer.CLIENTE);
-            new CustomerRepository().createCustomer(customer);
-            req.getSession().setAttribute("successMessage", "O usuário foi cadastrado com sucesso!");
-            resp.sendRedirect("/login");
-            return;
-
-
-        } catch (Exception e) {
-            req.setAttribute("fail", "Não foi possível realizar o cadastro!");
-            req.getRequestDispatcher("cadastro.jsp").forward(req, resp);
+        if (nome.isEmpty() || numero.isEmpty() || cpf.isEmpty() || !email.contains("@")
+                || senha == null || senha.length() < 6) {
+            fail(req, resp, "Preencha todos os campos. A senha precisa de pelo menos 6 caracteres.");
             return;
         }
+
+        Customer customer = new Customer(nome, numero, email, Criptografia.gerarHash(senha), cpf, TypeCustomer.CLIENTE);
+        if (!new CustomerRepository().createCustomer(customer)) {
+            fail(req, resp, "Já existe uma conta com esse e-mail.");
+            return;
+        }
+
+        req.getSession().setAttribute("successMessage", "Cadastro realizado! Faça login para continuar.");
+        resp.sendRedirect("/login");
+    }
+
+    private void fail(HttpServletRequest req, HttpServletResponse resp, String message) throws ServletException, IOException {
+        req.setAttribute("errorMessage", message);
+        req.getRequestDispatcher("/signup.jsp").forward(req, resp);
+    }
+
+    private String trim(String value) {
+        return value == null ? "" : value.trim();
     }
 }

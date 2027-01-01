@@ -49,15 +49,18 @@ public class FlightServlet extends HttpServlet {
             flight.setDestinationId(UUID.fromString(destinationId));
             flight.setPrice(price);
 
+            if (!flight.getArrivalDateTime().isAfter(flight.getDepartureDateTime()) || price <= 0) {
+                throw new IllegalArgumentException("Datas ou preço inválidos");
+            }
+
             FlightRepository flightRepository = new FlightRepository();
             flightRepository.createFlight(flight);
 
-            resp.sendRedirect("/admin/gerenciar-voos.jsp");
+            resp.sendRedirect("/admin/visualizar-voos");
         } catch (Exception e) {
-            e.printStackTrace();
 
-            req.setAttribute("errorMessage", "Erro ao cadastrar voo.");
-            req.getRequestDispatcher("admin/flight-form.jsp").forward(req, resp);
+            req.setAttribute("errorMessage", "Não foi possível cadastrar o voo. Confira os dados.");
+            doGet(req, resp);
         }
 
     }
